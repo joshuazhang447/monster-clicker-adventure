@@ -3,11 +3,11 @@ plugins {
     id 'application'
     id 'org.javamodularity.moduleplugin' version '1.8.12'
     id 'org.openjfx.javafxplugin' version '0.0.13'
-    id 'org.beryx.jlink' version '2.25.0'
+    id 'org.beryx.jlink' version '3.0.1' // UPDATED to latest for Java 21
 }
 
 group 'org.adjGroup'
-version '1.0-SNAPSHOT'
+version '1.0.2' // CHANGED: Windows installers usually hate "-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -35,7 +35,6 @@ javafx {
 }
 
 dependencies {
-
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
 }
@@ -45,13 +44,29 @@ test {
 }
 
 jlink {
-    imageZip = project.file("${buildDir}/distributions/app-${javafx.platform.classifier}.zip")
     options = ['--strip-debug', '--compress', '2', '--no-header-files', '--no-man-pages']
-    launcher {
-        name = 'app'
-    }
-}
 
-jlinkZip {
-    group = 'distribution'
+    launcher {
+        name = 'MonsterClicker' // This is the name of the executable file
+    }
+
+    jpackage {
+        outputDir = "build/jpackage"
+        installerType = "exe" // Creates a setup.exe
+
+        if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+            installerOptions = [
+                    '--win-dir-chooser',
+                    '--win-menu',
+                    '--win-shortcut',
+                    '--description', 'Monster Clicker Adventure',
+                    '--copyright', 'Copyright 2025 ADJ Group',
+                    '--vendor', 'ADJ Group'
+            ]
+
+            // POINT THIS TO YOUR .ICO FILE
+            // Based on your screenshot structure:
+            imageOptions = ['--icon', 'src/main/resources/org/adjgroup/project/Icon/Icon.ico']
+        }
+    }
 }
